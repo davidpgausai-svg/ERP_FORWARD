@@ -17,6 +17,7 @@ Program operations:
 - `erp-module-build-guide` — produce a stage-by-stage ERP module build guide (Word docx, optionally with an editable Visio swimlane diagram) that tells someone in front of a blank tenant exactly which tasks to run and in what order
 - `guided-configuration` — configure an approved business process live in a development ERP tenant (Claude in Chrome), in Guide, Assist or Build mode as the organization's Admin → Agent build mode allows, then file what was built as build verifications
 - `foundation-org-setup` — run the Foundation & Org Design setup interview: the eight decisions (companies, tree shape, cost center owner, worktags and more) every organization answers before designing supervisory orgs and cost centers, drafted one at a time for the Program Director to sign in Keystone; after Gate A, helps map each institution's department, position and line-of-sight files to Keystone's landing shapes, then review and name each institution's proposed supervisory organization tree
+- `mcp-usage-report` — for the Program Director and Super Admins: how Claude uses the ERP Forward tools across the program (calls, failures, rejected input, retries after a failure, unused tools), from the server's MCP tool call log, as counts with no person named
 
 Conversion discovery (works from PeopleSoft extract-kit output — Packs 0–6 — or, without database access, from PS Query downloads and screenshots of PeopleSoft pages):
 - `peoplesoft-metadata-reader` — foundational: inventories, usage ranking, human translation; three entry modes (extract CSVs, PS Query, page screenshots) and a runbook for producing the extracts yourself
@@ -32,6 +33,12 @@ Shared references (`plugins/erp-program/references/`):
 - `peoplesoft-reference-sources.md` — Oracle and community documentation, matched to release
 
 Extract kit (`plugins/erp-program/extract-kit/`): the SQL that produces Packs 0–6 — pure `SELECT`, written for Oracle with SQL Server and DB2 variants inline; run order, tool settings and sensitivity rules in its `README.md`. It ships inside the plugin so the `peoplesoft-metadata-reader` skill can walk anyone through running it.
+
+## Agent runner
+
+ERP Forward runs its jobs' agents itself, in its API server, using pinned copies of the skills above (process-and-decision-modeling, decision-drafting, raid-capture and `references/output-conventions.md`). **A change to those files reaches the agents only when ERP Forward re-pins them** with `scripts/sync-agent-playbooks.mjs` at a named commit.
+
+`runner/` is an optional external runner for the same runs: it claims a run over HTTP and is held to the same checks. You do not need it. See `runner/README.md`.
 
 ## House rules baked into every skill
 
