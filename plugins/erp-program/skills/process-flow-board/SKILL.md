@@ -74,6 +74,7 @@ Collect, in a single question:
 Then, silently:
 
 - `record_search` for an existing business process with the same or similar name. If one exists, show its key, title, status, and workstream, and ask whether to sketch a revision of it or start fresh. Carry its lifecycle status: a DRAFT record is a proposal, not an approved design.
+- `current_state_for_design` with the process name, to learn how the work is done today. If it finds a `current_state` record, name it to the team as the starting point; the board is still the future state, so do not copy today's steps in as decided. If the record lists `sourceDocuments`, say which documents exist and read them (`source_document_search`, then `source_document_read` for the matching sections) only when the team asks.
 - `Artifact` `list` to see whether a flow board for this process already exists (title "<Process> Flow Board"). If it does, offer to open and continue it instead of making a second one.
 
 ### Step 2. Design the starter graph
