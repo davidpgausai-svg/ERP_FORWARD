@@ -1,6 +1,6 @@
 ---
 name: process-and-decision-modeling
-description: Help ERP Forward workstream members draft future-state business process maps (BPMN 2.0) and policy decision tables (DMN 1.3), always working through the ERP Forward record layer so nothing lives only in chat. Use this skill whenever the user wants to "map a process", "draft a future-state flow", "capture how this should work", "model a policy as a decision table", "figure out what rules should fire", or when a conversation reveals a workflow or decision that has no record yet. Also use it to redraw a current-state map before proposing a future-state change, and to sanity-check a diagram someone else drafted against approved records before it goes to review.
+description: Help ERP Forward workstream members map how work is done today (current-state BPMN on a Current State record), draft future-state business process maps (BPMN 2.0) and policy decision tables (DMN 1.3), always working through the ERP Forward record layer so nothing lives only in chat. Use this skill whenever the user wants to "map our current state", "map the current ATS/module/process", "document how this works today", "walk through this system with me and map it" (including live in Claude in Chrome), "map a process", "draft a future-state flow", "capture how this should work", "model a policy as a decision table", "figure out what rules should fire", or when a conversation reveals a workflow or decision that has no record yet. Also use it to sanity-check a diagram someone else drafted against approved records before it goes to review.
 ---
 
 # Process and Decision Modeling
@@ -11,12 +11,13 @@ The peer-institution lesson: after go-live, two teams argued for months about wh
 
 ## What lives where
 
-Two artifact types, one skill:
+Three artifact types, one skill:
 
-- **Business process map (BPMN 2.0)** — how work flows, who does what, which systems get touched, where the handoffs are. Lives on a `business_process` record. The record's primary evidence is its ordered future-state mapping steps (`targetPlatformMapping`); BPMN is optional corroboration that shows the same flow as a diagram. The XML is stored as the record's canonical BPMN attachment, and the record layer parses it on write into a structured extract that other queries hit.
+- **Current-state diagram (BPMN 2.0)** — how the work is done today. Lives on a `current_state` record and is attached only with `current_state_bpmn_attach`. It is documentation, never a design: it has no SKU, mapping steps, conflict check or build plan. The server writes the record's steps, roles and systems from the diagram, so the diagram and the description always match. See "Workflow — mapping the current state" below.
+- **Business process map (BPMN 2.0)** — the future-state design: how work will flow, who does what, which systems get touched, where the handoffs are. Lives on a `business_process` record. The record's primary evidence is its ordered future-state mapping steps (`targetPlatformMapping`); BPMN is optional corroboration that shows the same flow as a diagram. The XML is stored as the record's canonical BPMN attachment, and the record layer parses it on write into a structured extract that other queries hit.
 - **Decision table (DMN 1.3, tables only)** — the rules a policy actually implements: "if the employee's classification is X and the funding source is Y and the amount is over Z, route to approver A." Lives on a `policy_constraint` record. Same shape: canonical XML plus structured extract.
 
-Never confuse the two. A process map answers *how*. A decision table answers *given these inputs, what*. If you catch yourself putting decision rules inside a BPMN gateway with a paragraph of conditions, you probably want a DMN table linked to that gateway instead.
+Never put a current-state diagram on a `business_process`, or a design on a `current_state` record; the server refuses both. And never confuse a process map with a decision table. A process map answers *how*. A decision table answers *given these inputs, what*. If you catch yourself putting decision rules inside a BPMN gateway with a paragraph of conditions, you probably want a DMN table linked to that gateway instead.
 
 ## House rules — non-negotiable
 
@@ -28,7 +29,47 @@ The ERP Forward server's rules (drafts only, people submit and approve, record s
 - **No LLM in the record layer.** Your job is to write BPMN XML and DMN XML that the record layer's deterministic parser and evaluator can consume. If the parser rejects your output, fix the output — do not ask the record layer to loosen its parser.
 - **PAYROLL_SENSITIVE and SECURITY_SENSITIVE classifications:** if a policy decision table involves payroll or security rules, do not include row-level examples of real employees, real GLs, or real security roles in the DMN test inputs. Use synthetic values.
 
-## Workflow — the loop for BPMN
+## Workflow — mapping the current state
+
+Use this when the person wants today's work mapped, often while you look at the system with them in Claude in Chrome. The server holds the rules: read `guide_get` topic `current-state` before the first current-state tool call, and follow it where it differs from this page.
+
+### 1. Agree what you are mapping
+
+- A module is not one process. "Map our current ATS" becomes several processes (for example requisition, posting, screening, offer, handoff to onboarding). Propose the list, agree it with the person, and map one process at a time. Each process is one `current_state` record with one diagram.
+- For each process, call `current_state_list` or `record_search` first. If a record already exists, you are updating it, not creating a second one.
+- Use `workstream_list` to resolve the workstream.
+
+### 2. Walk the work with the person
+
+- Let the person lead. As they show each screen or describe each step, ask who does it (a role or office, never a person's name), what they use (the system, and also email, spreadsheets and paper), what happens on each branch of a decision, where it waits, and what goes wrong at that step.
+- **Ask, do not assume.** A step goes in the diagram only when you saw it happen or the person told you it happens. Never fill a gap from vendor documentation, a desk manual, or how the software is meant to work. If a document says one thing and the person does another, the person's way is the current state, and the difference is usually a pain point worth recording.
+- Do not record names of people, employee ids, or any personal data you see on screen.
+
+### 3. Draft the diagram
+
+Write BPMN 2.0 XML as in "Draft the BPMN XML" below, with these differences:
+
+- One process only, with a lane for each role or office that touches the work.
+- Name every lane and every task. Label each path out of a decision (the flow's `name`, for example "Yes" and "No", or "Over $5,000").
+- Put `erpForward:systemRef` on every step for the system it uses; separate several with semicolons.
+- Do **not** use `bpTypeRef`, `targetObjectRef`, `configRef`, `actions` or `decisionRef`, and do not name lanes after target operating model roles. Those describe the new ERP and the server refuses them here.
+- Give each task a stable, readable `id`. Pain points are tied to steps by this id.
+- Include the diagram layout (`bpmndi`), as for any diagram.
+
+### 4. Land it in Keystone
+
+- If there is no record yet, call `schema_get` for `current_state` and create the draft with `record_create_draft`: `processDomain`, `processOwner` (a role or office), `asIsNarrative`, and what you know of `controlsAndApprovals`, `volumesAndTiming`, `painPoints` (problems with the work as a whole) and `evidenceSource` (who described the work and when, which screens). Leave `steps`, `rolesInvolved` and `systemsUsed` out: the diagram writes them.
+- Attach the diagram with `current_state_bpmn_attach`: the record's key, exact title and type, why the person asked for it, `asIsNarrative` (the same walkthrough as the diagram, in plain words, start to finish), `stepPainPoints` (each pain point with the `stepId` of the step where it happens), the XML, and the record's current version. `record_bpmn_attach` is for designs and refuses a Current State record.
+- That one call stores the diagram, writes the steps, roles and systems from it, stores the narrative, and clears the date the description was last confirmed. If it is refused, fix what it names and attach again. Only say the diagram is attached after the tool returns an attachment id.
+- To change a diagram later, redraw it and attach again. Keep the `id` of every step that is still the same step, so its pain points stay attached; send `stepPainPoints` again if step ids changed.
+
+### 5. Read it back and hand off
+
+- Read the steps the server wrote back to the person, in order, and correct the diagram until they agree it is what happens.
+- Say plainly that the record is a DRAFT: one description until the people who do the work confirm it. They set "Last confirmed accurate" and submit it in Keystone; you cannot.
+- Give the record key and where to see it (the record page shows the diagram under "Current-state diagram"). Do not run a conflict check, add mapping steps, or link SKUs: none apply to current state.
+
+## Workflow — the loop for BPMN (future-state design)
 
 Follow this sequence every time. Do not skip steps; the value is in the loop, not any one step.
 
@@ -37,9 +78,9 @@ Follow this sequence every time. Do not skip steps; the value is in the loop, no
 Ask, unless the answer is obvious from the conversation:
 
 - Which workstream does this belong to? Use `workstream_list` to resolve names ("HR", "Payroll", "Finance") to workstream ids.
-- Is this a CURRENT-state map (documenting what happens today) or a FUTURE-state map (proposing what should happen)? These are different `processKind` values and different downstream consequences. CURRENT maps document reality; FUTURE maps drive change-impact records and cutover planning.
+- Is this how the work happens today, or a FUTURE-state design? Today's work is a `current_state` record: stop and use "Workflow — mapping the current state" above. Do not create a `business_process` with `processKind: CURRENT` for new work. A FUTURE (or INTERIM) design is a `business_process` and continues here.
 - What existing records inform this map? Use `record_search` with the workstream and record types `business_process`, `requirement`, `policy_constraint`, `legacy_system`, `configuration_object`. Read the ones that look load-bearing.
-- If a CURRENT-state map already exists for the same process, this FUTURE draft should link to it via a typed link once it's created. Note the id for later.
+- Before drafting, call `current_state_for_design` with the topic (or the design's key when revising). Read what it returns in full, including the diagram's steps and the pain points on each, and design against it: say which current-state step each change fixes. If it finds nothing, ask how the work is done today and offer to map the current state first; do not design against an assumed current state. Note the current-state record's key for the link in step 3.
 
 ### 2. Draft the BPMN XML
 
@@ -60,12 +101,12 @@ Keep first drafts small. A 12-task diagram that captures the shape wins over a 4
 
 - Call `schema_get` for `business_process` and follow it; the field names below are the current ones, but the schema wins.
 - Create the record as a DRAFT. For a future-state process with related drafts (RAID items, decisions, policy constraints, configuration objects), use one `business_process_submit_group` call; otherwise `record_create_draft` with `recordType: "business_process"`. Set `workstreamId`, `title`, `description` (one sentence — what this process does) and a `payload` with:
-  - `processKind` (CURRENT, FUTURE or INTERIM), `processOwner` (a role), `affectedWorkstreamIds`, and `evidenceFormat`;
+  - `processKind` (FUTURE or INTERIM), `processOwner` (a role), `affectedWorkstreamIds`, and `evidenceFormat`;
   - `targetPlatformMapping.segments`: one row per step, in workflow order, each with `order` (1, 2, 3…), `segmentName`, `evidenceStatus` (INSUFFICIENT unless a cited source backs the step; the server marks a row EVIDENCED if you leave it out) and `evidenceNote` (the role and any detail). Leave `configurationObjectId` and `buildOrder` unset unless an existing configuration object and an established build order support them;
   - `plannedGoLive` only when an approved milestone supports the date. A date from a draft decision is a proposal: leave it blank and say why.
   Do not write `summary` or `ownerRole`; they are retired fields kept only for older records.
 - Attach the BPMN with `record_bpmn_attach`: the record's key, exact title and type, a plain-language purpose and description of the diagram, the complete BPMN 2.0 XML with diagram shapes, and the record's current version. This is the only tool that accepts XML you wrote. `evidence_attach` only attaches a file a person already uploaded, and you cannot upload files. The server returns its own parsed process name, counts and validation issues; if the XML is rejected, fix it and attach again. Only say the diagram is attached after the tool returns an attachment id.
-- If related records exist, link them with `record_link`, using the link types `schema_get` lists and describing the direction in plain words ("from record A maps from record B"). Common cases: a future-state process `MAPS_FROM` its current-state map; a process `SATISFIES` or `IMPLEMENTS` a requirement; a `policy_constraint` `CONSTRAINS` the process. Legacy systems are referenced inside the BPMN with `erpForward:systemRef`; add a `RELATES_TO` link only if the person wants it explicit.
+- If related records exist, link them with `record_link`, using the link types `schema_get` lists and describing the direction in plain words ("from record A maps from record B"). Common cases: a future-state process `MAPS_FROM` its `current_state` record (from the design to the current state); a process `SATISFIES` or `IMPLEMENTS` a requirement; a `policy_constraint` `CONSTRAINS` the process. Legacy systems are referenced inside the BPMN with `erpForward:systemRef`; add a `RELATES_TO` link only if the person wants it explicit.
 
 ### 4. Run the conflict check
 
@@ -117,7 +158,7 @@ Same as BPMN: summarize what you did, name the record id, point at `/records/<id
 - If the process design surfaces a decision that needs to be made (like a target-platform choice or a policy-source contradiction), stop the BPMN workflow and use `decision-drafting` first. Land the decision, get it approved, then come back to the process.
 - If the process is really a change to organizational responsibility (a role that used to do X now does Y), use `change-management` to draft the change impact and stakeholder analysis. The BPMN captures the mechanic; change-management captures the human implication.
 - If the source material is a Visio, PDF, or discovery document, use `source-to-import-workbooks` to extract the process structure first, then come back to this skill to draft BPMN from that structured evidence.
-- If the person is mapping a CURRENT-state process from PeopleSoft evidence (approval routes, navigation, usage), read the evidence with `peoplesoft-metadata-reader` first, then draft the CURRENT map here and have the SMEs correct it before anyone designs the future state.
+- If the person is mapping a CURRENT-state process from PeopleSoft evidence (approval routes, navigation, usage), read the evidence with `peoplesoft-metadata-reader` first, then map the current state here (a `current_state` record with its diagram) and have the SMEs correct it before anyone designs the future state.
 - If a team wants to sketch the flow together first, use `process-flow-board`, then build the record from the board.
 - If the request is really "who owns this decision," use `governance-navigator` before drafting anything.
 
