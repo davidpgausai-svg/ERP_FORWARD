@@ -12,7 +12,7 @@ Program operations:
 - `change-management` — change impacts, stakeholder analysis, communications, readiness, Change Network, and training curriculum
 - `governance-navigator` — chain of command, escalation paths, and who owns/decides what across the program's committees, workstreams, and pillar leads
 - `source-to-import-workbooks` — turn DOCX/PDF/Visio discovery documents into stage-ready Import Review workbooks plus a review pack of extraction evidence
-- `process-and-decision-modeling` — draft future-state BPMN 2.0 process maps and DMN 1.3 policy decision tables against the record layer, with conflict checks before submission
+- `process-and-decision-modeling` — map how work is done today as a current-state BPMN diagram on a Current State record, and draft future-state BPMN 2.0 process maps and DMN 1.3 policy decision tables against the record layer, with conflict checks before submission
 - `process-flow-board` — set up a shared drag-and-drop swimlane board where a workstream team sketches a future-state process (parallel paths, decisions, merges), then build the business process package from it once the flow is locked
 - `erp-module-build-guide` — produce a stage-by-stage ERP module build guide (Word docx, optionally with an editable Visio swimlane diagram) that tells someone in front of a blank tenant exactly which tasks to run and in what order
 - `guided-configuration` — configure an approved business process live in a development ERP tenant (Claude in Chrome), in Guide, Assist or Build mode as the organization's Admin → Agent build mode allows, then file what was built as build verifications
