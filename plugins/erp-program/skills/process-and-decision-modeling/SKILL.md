@@ -51,7 +51,8 @@ Write BPMN 2.0 XML as in "Draft the BPMN XML" below, with these differences:
 
 - One process only, with a lane for each role or office that touches the work.
 - Name every lane and every task. Label each path out of a decision (the flow's `name`, for example "Yes" and "No", or "Over $5,000").
-- Put `erpForward:systemRef` on every step for the system it uses; separate several with semicolons.
+- Say what each step is done with; separate several with semicolons. `erpForward:systemRef` is for a system someone runs (PeopleSoft GL, an applicant tracking system, a departmental database). `erpForward:toolRef` is for a tool nobody runs as a system (paper, email, a spreadsheet). If you cannot tell which it is, ask the person.
+- Before you name systems, call `integration_catalog_list` and write each system exactly as the Integrations list names it. If the person uses another name for it, call `glossary_lookup`: a name the Glossary ties to a listed row is fine as it is. Never change the person's word to a listed name on a guess; ask them which system they mean.
 - Do **not** use `bpTypeRef`, `targetObjectRef`, `configRef`, `actions` or `decisionRef`, and do not name lanes after target operating model roles. Those describe the new ERP and the server refuses them here.
 - Give each task a stable, readable `id`. Pain points are tied to steps by this id.
 - Include the diagram layout (`bpmndi`), as for any diagram.
@@ -61,6 +62,7 @@ Write BPMN 2.0 XML as in "Draft the BPMN XML" below, with these differences:
 - If there is no record yet, call `schema_get` for `current_state` and create the draft with `record_create_draft`: `processDomain`, `processOwner` (a role or office), `asIsNarrative`, and what you know of `controlsAndApprovals`, `volumesAndTiming`, `painPoints` (problems with the work as a whole) and `evidenceSource` (who described the work and when, which screens). Leave `steps`, `rolesInvolved` and `systemsUsed` out: the diagram writes them.
 - Attach the diagram with `current_state_bpmn_attach`: the record's key, exact title and type, why the person asked for it, `asIsNarrative` (the same walkthrough as the diagram, in plain words, start to finish), `stepPainPoints` (each pain point with the `stepId` of the step where it happens), the XML, and the record's current version. `record_bpmn_attach` is for designs and refuses a Current State record.
 - That one call stores the diagram, writes the steps, roles and systems from it, stores the narrative, and clears the date the description was last confirmed. If it is refused, fix what it names and attach again. Only say the diagram is attached after the tool returns an attachment id.
+- Read `systems` in the response. `matched` names are on the Integrations list. For each name in `notMatched`, tell the person and ask which it is: a system on the list under another name (write the listed name and attach again, or tell them a Super Admin can add a Glossary term for their name), a system missing from the list (it stays as written; the Super Admins have been notified and will add it), or a tool (move it to `toolRef` and attach again). A name that "could mean" several rows needs the person to say which one. Do not pick for them.
 - To change a diagram later, redraw it and attach again. Keep the `id` of every step that is still the same step, so its pain points stay attached; send `stepPainPoints` again if step ids changed.
 
 ### 5. Read it back and hand off
