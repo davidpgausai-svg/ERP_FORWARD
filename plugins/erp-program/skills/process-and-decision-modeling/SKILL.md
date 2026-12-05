@@ -52,6 +52,16 @@ Write BPMN 2.0 XML as in "Draft the BPMN XML" below, with these differences:
 - One process only, with a lane for each role or office that touches the work.
 - Name every lane and every task. Label each path out of a decision (the flow's `name`, for example "Yes" and "No", or "Over $5,000").
 - Say what each step is done with; separate several with semicolons. `erpForward:systemRef` is for a system someone runs (PeopleSoft GL, an applicant tracking system, a departmental database). `erpForward:toolRef` is for a tool nobody runs as a system (paper, email, a spreadsheet). If you cannot tell which it is, ask the person.
+- Write them inside the step's `<bpmn:extensionElements>`, never inside `<bpmn:documentation>`, and declare `xmlns:erpForward="urn:erp-forward:program-system-of-record:bpmn:1"` on `<bpmn:definitions>`:
+  ```xml
+  <bpmn:userTask id="Task_Post" name="Post the deposit">
+    <bpmn:extensionElements>
+      <erpForward:systemRef>PeopleSoft GL</erpForward:systemRef>
+      <erpForward:toolRef>Excel</erpForward:toolRef>
+    </bpmn:extensionElements>
+  </bpmn:userTask>
+  ```
+  Anywhere else, or under another namespace, the server cannot read them and refuses the diagram.
 - Before you name systems, call `integration_catalog_list` and write each system exactly as the Integrations list names it. If the person uses another name for it, call `glossary_lookup`: a name the Glossary ties to a listed row is fine as it is. Never change the person's word to a listed name on a guess; ask them which system they mean.
 - Do **not** use `bpTypeRef`, `targetObjectRef`, `configRef`, `actions` or `decisionRef`, and do not name lanes after target operating model roles. Those describe the new ERP and the server refuses them here.
 - Give each task a stable, readable `id`. Pain points are tied to steps by this id.
@@ -93,8 +103,8 @@ You write BPMN 2.0 XML directly. bpmn.io renders whatever valid BPMN 2.0 you pro
 - Tasks: user tasks for human work, service tasks for system-invoked work, send/receive tasks for handoffs to external systems. Give every task a meaningful `name`.
 - Gateways: `exclusiveGateway` for XOR decisions, `parallelGateway` for AND, `inclusiveGateway` for OR. Do not use complex gateways or event-based gateways unless you truly need them; simpler is more reviewable.
 - Sequence flows: one `<bpmn:sequenceFlow>` per arrow, with a `conditionExpression` only on flows leaving a gateway. Condition text should be a plain human-readable rule, not an executable expression.
-- If a task uses a legacy or target system, add the extension element `<erpForward:systemRef>PeopleSoft-HCM</erpForward:systemRef>` inside its `<bpmn:documentation>`. Use the exact system title as it appears in the `legacy_system` record — this is how the conflict engine will link them.
-- If a task is performed by a role, and that role maps to a governance placement in the record layer, add `<erpForward:roleRef>...</erpForward:roleRef>` similarly.
+- If a task uses a legacy or target system, add `<erpForward:systemRef>PeopleSoft-HCM</erpForward:systemRef>` inside the task's `<bpmn:extensionElements>` (not inside `<bpmn:documentation>`, where the server cannot read it), and declare `xmlns:erpForward="urn:erp-forward:program-system-of-record:bpmn:1"` on `<bpmn:definitions>`. Use the exact system title as it appears in the `legacy_system` record — this is how the conflict engine will link them.
+- If a task is performed by a role, and that role maps to a governance placement in the record layer, add `<erpForward:roleRef>...</erpForward:roleRef>` in the same `<bpmn:extensionElements>`.
 - Include a `<bpmndi:BPMNDiagram>` section with element positions so the diagram opens laid out sensibly. If you don't render layout, humans will see a pile of overlapping shapes and give up. Auto-layout heuristics are fine; something is much better than nothing.
 
 Keep first drafts small. A 12-task diagram that captures the shape wins over a 40-task diagram that captures every branch. The human will refine visually in bpmn.io; your job is to give them a scaffold worth refining, not a finished poster.
