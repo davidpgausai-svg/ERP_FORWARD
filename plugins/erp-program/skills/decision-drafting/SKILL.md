@@ -1,6 +1,6 @@
 ---
 name: decision-drafting
-description: Draft ERP program decision records — the question, options, recommendation, and approval routing. Use this whenever the user needs to decide something, asks for options or a recommendation, says "we need to pick/choose/settle", mentions a design decision or trade-off, or when a conversation reveals an unmade decision that is blocking work. Also use it to write up decisions already made verbally so they become records.
+description: Draft ERP program decision records — the question, options, recommendation, and approval routing. Use this whenever the user needs to decide something, asks for options or a recommendation, says "we need to pick/choose/settle", mentions a design decision or trade-off, or when a conversation reveals an unmade decision that is blocking work. Also use it to write up decisions already made verbally so they become records. Keystone is the ERP Forward app, so use this skill the same way when the user says Keystone instead of ERP Forward.
 ---
 
 # Decision Drafting
