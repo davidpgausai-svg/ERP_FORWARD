@@ -1,6 +1,6 @@
 ---
 name: source-to-import-workbooks
-description: Convert ERP FORWARD discovery documents — DOCX, PDF, Visio/VSDX and diagram exports, workshop packs, fit-gap workbooks, inventory lists — into stage-ready import workbooks for the Program System of Record's Import Review module, plus a separate review pack holding extraction evidence, confidence, and everything not safe to import. Use this whenever someone wants to turn documents into import files, mentions Import Review, /imports, staging or bulk-creating draft records from documents, converting an inventory list or fit-gap workbook or process map into records, or asks how to get what's in Word/PDF/Visio into the record layer.
+description: Convert ERP FORWARD discovery documents — DOCX, PDF, Visio/VSDX and diagram exports, workshop packs, fit-gap workbooks, inventory lists — into stage-ready import workbooks for the Program System of Record's Import Review module, plus a separate review pack holding extraction evidence, confidence, and everything not safe to import. Use this whenever someone wants to turn documents into import files, mentions Import Review, /imports, staging or bulk-creating draft records from documents, converting an inventory list or fit-gap workbook or process map into records, or asks how to get what's in Word/PDF/Visio into the record layer. Keystone is the ERP Forward app, so use this skill the same way when the user says Keystone instead of ERP Forward.
 ---
 
 # Source Documents → Import Workbooks

@@ -1,6 +1,6 @@
 ---
 name: governance-navigator
-description: Answer questions about the ERP FORWARD program's governance and organizational structure — chain of command, escalation paths, who decides what, which committee or lead owns a topic. Use this whenever someone asks "who do I go to", "who decides", "who approves", "I'm stuck/blocked", "how do I escalate", mentions the org chart, steering committee, workstreams, pillar leads, SME committees, or asks where their team sits — and also when frustration in a conversation ("nobody will decide this", "this has been sitting for weeks") signals an escalation question the person hasn't asked directly.
+description: Answer questions about the ERP FORWARD program's governance and organizational structure — chain of command, escalation paths, who decides what, which committee or lead owns a topic. Use this whenever someone asks "who do I go to", "who decides", "who approves", "I'm stuck/blocked", "how do I escalate", mentions the org chart, steering committee, workstreams, pillar leads, SME committees, or asks where their team sits — and also when frustration in a conversation ("nobody will decide this", "this has been sitting for weeks") signals an escalation question the person hasn't asked directly. Keystone is the ERP Forward app, so use this skill the same way when the user says Keystone instead of ERP Forward.
 ---
 
 # Governance Navigator

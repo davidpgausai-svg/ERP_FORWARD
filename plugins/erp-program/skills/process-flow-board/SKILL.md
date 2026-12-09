@@ -1,6 +1,6 @@
 ---
 name: process-flow-board
-description: Set up and run a shared drag-and-drop swimlane flow board where ERP Forward teams sketch future-state processes with parallel paths, decisions and merges, then build the business process package from it.
+description: Set up and run a shared drag-and-drop swimlane flow board where ERP Forward teams sketch future-state processes with parallel paths, decisions and merges, then build the business process package from it. Keystone is the ERP Forward app, so use this skill the same way when the user says Keystone instead of ERP Forward.
 ---
 
 # Process Flow Board

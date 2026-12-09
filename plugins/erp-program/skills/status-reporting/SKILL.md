@@ -1,6 +1,6 @@
 ---
 name: status-reporting
-description: Produce ERP program status reports — workstream status, program rollups, and steering-committee packets. Use this whenever the user asks for a status report, weekly update, steering packet, "where are we", executive summary of program progress, or wants to summarize what happened this week/month on the ERP program, even if they don't say the word "status".
+description: Produce ERP program status reports — workstream status, program rollups, and steering-committee packets. Use this whenever the user asks for a status report, weekly update, steering packet, "where are we", executive summary of program progress, or wants to summarize what happened this week/month on the ERP program, even if they don't say the word "status". Keystone is the ERP Forward app, so use this skill the same way when the user says Keystone instead of ERP Forward.
 ---
 
 # Status Reporting

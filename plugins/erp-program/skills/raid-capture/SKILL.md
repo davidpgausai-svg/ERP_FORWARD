@@ -1,6 +1,6 @@
 ---
 name: raid-capture
-description: Capture ERP program risks, assumptions, issues, and dependencies (RAID) as structured records. Use this whenever the user mentions a risk, problem, blocker, concern, dependency, "we should log this", or when meeting notes/emails/conversation reveal something that could threaten the ERP program — even if the user doesn't ask to log it, offer to capture it.
+description: Capture ERP program risks, assumptions, issues, and dependencies (RAID) as structured records. Use this whenever the user mentions a risk, problem, blocker, concern, dependency, "we should log this", or when meeting notes/emails/conversation reveal something that could threaten the ERP program — even if the user doesn't ask to log it, offer to capture it. Keystone is the ERP Forward app, so use this skill the same way when the user says Keystone instead of ERP Forward.
 ---
 
 # RAID Capture
