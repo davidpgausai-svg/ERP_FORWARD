@@ -24,6 +24,7 @@ Never put a current-state diagram on a `business_process`, or a design on a `cur
 The ERP Forward server's rules (drafts only, people submit and approve, record status, evidence) apply here and are not repeated; see `../../references/output-conventions.md`. Before drafting lanes or steps, read `guide_get` topics `operating-model` and `access`: lane names and the BPMN annotations that drive access design come from there. When a diagram is ready, guide the person to submit it themselves in Keystone, once the conflicts are resolved. The rules specific to modeling:
 
 - **Walk what exists before you create.** Read the related records with `record_get` and walk their dependencies with `record_links_list`. Duplicating an existing artifact wastes review capacity and confuses the audit trail.
+- **Source documents are read on request.** People attach PDF or Word files (procedures, desk manuals) to `current_state` and `business_process` records, and `record_get`, `current_state_get` and `current_state_for_design` list them as `sourceDocuments`. Tell the person which documents exist, but read one only when they ask or the record leaves a gap you need filled. Find the relevant parts with `source_document_search` and read only those with `source_document_read`. Cite the document, section and page ("Cash receipts desk manual, 2. Deposit, page 14"). A document with status `NO_TEXT` is a scan: ask for a Word file or a PDF saved from Word.
 - **End every design with a record, or say there is none.** A design is saved only when a tool returned its record key. When the person stops, either give the key of the draft that holds the design, or say plainly that nothing was saved in Keystone and offer to save it now. Do not wait to be asked to save.
 - **The conflict check is not optional.** After you've drafted BPMN or DMN, call `business_process_conflicts_get` (for BPMN) or evaluate the DMN table against representative inputs before you hand the draft back to the human. If there are HARD conflicts, do not hand back "here's your draft, submit it"; hand back "here's your draft plus the four conflicts you need to resolve before this is submittable."
 - **Mapping steps first, BPMN second.** For a future-state process, the ordered mapping steps are what reviewers approve and what the build plan is built from. Draft them before, or with, the diagram, and keep the two telling the same story.
@@ -81,6 +82,28 @@ Write BPMN 2.0 XML as in "Draft the BPMN XML" below, with these differences:
 - Read the steps the server wrote back to the person, in order, and correct the diagram until they agree it is what happens.
 - Say plainly that the record is a DRAFT: one description until the people who do the work confirm it. They set "Last confirmed accurate" and submit it in Keystone; you cannot.
 - Give the record key and where to see it (the record page shows the diagram under "Current-state diagram"). Do not run a conflict check, add mapping steps, or link SKUs: none apply to current state.
+
+## Workflow — the person hands you a document
+
+Use this when the person gives you a PDF or Word document that describes how the work is done today ("submit this as a current state", "log this procedure"). Do the whole job in this conversation. Do not send them to Keystone to fill in a form or attach the file.
+
+1. Call `record_search` for a `current_state` record of the same work. If one exists, say so and ask whether to update it.
+2. Call `schema_get` for `current_state` and create the draft with `record_create_draft`. Title it as people name the work today, and set `evidenceSource` to the document's name.
+3. Store the document in Keystone. If you hold the actual file and can make an HTTP request, call `source_document_upload_request`, PUT the file to the link it returns, then call `source_document_attach`. Otherwise (the usual case in a chat) call `source_document_add_text` with the document's own words, complete and in order, by section with headings and page numbers. Never summarize or tidy them. Send a long document in parts. If the upload fails, fall back to the text.
+4. Fill the record's fields with `record_update` from the stored document, using `source_document_search` and `source_document_read` to cite the document, section and page. Where the document does not state something, leave the field empty and say so. Ask for `processDomain` and `processOwner`; do not guess them. Leave `steps`, `rolesInvolved` and `systemsUsed` out: the diagram writes them, and a step still goes in the diagram only when the person confirms it happens (see "Walk the work with the person").
+5. Tell the person the record key and title, that it is a DRAFT only they can submit, and how the document was stored. When it went in as text, say plainly that Keystone holds text provided by Claude, not the original file, and that they can attach the original on the record page if they want it kept.
+
+Steps 3 to 5 also apply when the person gives you a document for an existing `current_state` or `business_process` draft.
+
+## Workflow — scanning a stored document
+
+A readable PDF or Word document stored on a `current_state` or `business_process` record gets a scan that waits for you. A scan finds the risks, issues, assumptions, dependencies, decisions and open questions inside the document and proposes them as candidates for the person to accept.
+
+- **When to offer.** Right after you store a document, or when `record_get` or `current_state_get` shows a scan waiting in `documentScans` (`source_document_scan_list` lists them too). Offer once, in one line: "Want me to scan this document for risks, issues and decisions?" For a document attached before scans existed, `source_document_scan_start` opens one when the person asks.
+- **On yes, read `guide_get` topic `extraction` and follow it.** It holds the rules for what counts as a candidate, how to read, stage and ask. In short: `source_document_scan_start`, read the document section by section, stage candidates with `source_document_scan_stage` (each with its sections, a short quote, the diagram steps it belongs to, the recommended fix when the document gives one, and an honest confidence), and stage at most five questions with `source_document_scan_questions` for what you cannot infer (owner, risk or issue, still open or closed, decision or open question).
+- **Review happens in the chat, not in Keystone.** Ask the questions and record the answers with `source_document_scan_answer`. Show the list from `source_document_scan_get`, with the duplicates the server flagged, and ask which to accept. Call `source_document_scan_decide` only for what the person decided in this conversation, then `source_document_scan_close`.
+- **A candidate is not a record.** Never call it one, and never say something was logged until the person accepted it and the tool returned a record key.
+- **Accepted items are DRAFT children of the source record.** They are submitted and approved with it: tell the person they still need to submit the package in Keystone.
 
 ## Workflow — the loop for BPMN (future-state design)
 
@@ -170,7 +193,7 @@ Same as BPMN: summarize what you did, name the record id, point at `/records/<id
 
 - If the process design surfaces a decision that needs to be made (like a target-platform choice or a policy-source contradiction), stop the BPMN workflow and use `decision-drafting` first. Land the decision, get it approved, then come back to the process.
 - If the process is really a change to organizational responsibility (a role that used to do X now does Y), use `change-management` to draft the change impact and stakeholder analysis. The BPMN captures the mechanic; change-management captures the human implication.
-- If the source material is a Visio, PDF, or discovery document, use `source-to-import-workbooks` to extract the process structure first, then come back to this skill to draft BPMN from that structured evidence.
+- If a PDF or Word document describes today's work, or is already on a `current_state` or `business_process` record, handle it here (the two document workflows above). If the source material is a Visio or other discovery document, use `source-to-import-workbooks` to extract the process structure first, then come back to this skill to draft BPMN from that structured evidence.
 - If the person is mapping a CURRENT-state process from PeopleSoft evidence (approval routes, navigation, usage), read the evidence with `peoplesoft-metadata-reader` first, then map the current state here (a `current_state` record with its diagram) and have the SMEs correct it before anyone designs the future state.
 - If a team wants to sketch the flow together first, use `process-flow-board`, then build the record from the board.
 - If the request is really "who owns this decision," use `governance-navigator` before drafting anything.

@@ -55,6 +55,7 @@ Three habits worth teaching explicitly: name the file or snapshot you're working
 
 - **Extract lands → analysis → risk → decision.** Read the new snapshot, produce the inventory or findings, capture what's material as a risk, draft the decision it forces.
 - **Process map → gaps → decisions → change impacts.** Draft current state, surface where the target differs, route the design decisions, feed the impacts into change and training.
+- **Document → scan → drafts.** Attach a Word or PDF document to a Current State or Business Process record (or hand it to Claude), let Claude scan it for risks, issues and decisions, and say in the chat which to accept; accepted items become drafts under that record. Documents not attached to such a record, and other record types in bulk, still go through source-to-import-workbooks.
 - **Workshop → flow board → package.** Seed a shared flow board for the future state, let the team rearrange it live, then build the business process package (and optionally BPMN) once they say the flow is locked.
 - **Stuck → escalate → decide.** Get the chain of command, frame the blocker as a decision with options, route it to the accountable tier.
 - **Week's end → status → steering.** Roll workstream activity into status, promote the unresolved items into decisions the committee can act on.

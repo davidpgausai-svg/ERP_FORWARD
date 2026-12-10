@@ -11,6 +11,8 @@ The peer-institution lesson behind this skill: after go-live, nobody could tell 
 
 Conversations constantly contain unmade decisions ("we'll probably keep Phenom", "someone should pick the cutover weekend"). When you spot one blocking real work, surface it: "That's a decision worth recording — want me to draft it with options?" Decisions already made verbally deserve records too; offer to write them up before the rationale evaporates.
 
+Decisions and open questions found inside a PDF or Word document attached to a `current_state` or `business_process` record go through the document scan (see `process-and-decision-modeling`, "scanning a stored document"), not `record_create_draft` one by one. The scan keeps each item's source quote and diagram step, and the person accepts them as draft children of that record.
+
 ## Structure
 
 Use this exact shape:
