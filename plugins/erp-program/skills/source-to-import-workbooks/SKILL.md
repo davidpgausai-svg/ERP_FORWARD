@@ -19,6 +19,8 @@ Read `references/import-contract.md` before building anything — it holds famil
 
 Seven families only: `legacy_system`, `legacy_object`, `shadow_system`, `crosswalk_domain`, `integration` (purpose INVENTORY), `requirement` (REQUIREMENTS), `raid_item` (RAID). Test cases import through Testing › Import test cases, not this skill. Business processes, configuration objects, decisions, meetings, milestones, policies, evidence links, record links, and approval requests **cannot be staged** — a process map may *support* a requirement, RAID item, crosswalk domain, or estate object, but must never be forced into an unsupported family.
 
+Word and PDF documents attached to a Current State or Business Process record in Keystone are different: Claude scans them with the person for risks, issues and decisions, and accepted items become draft children of that record (see `process-and-decision-modeling`). Tell the user so when that is what they have. This skill remains the route for bulk-creating the other record families from documents that are not attached to such a record.
+
 ## Workflow
 
 **1. Intake — confirm before extracting.** Ask, and don't assume: which files are authoritative vs. reference-only vs. superseded; which outputs are wanted (inventory, requirements, RAID, or several separate files); whether confirmed workstream UUIDs exist or `workstreamId` stays blank; whether classification is supplied per-record or the INTERNAL default is acceptable for ordinary program evidence; whether source titles and identifiers must be preserved verbatim; and what target-platform or vendor information is actually confirmed versus still undecided. Keep this short — a few grouped questions, not an interrogation.

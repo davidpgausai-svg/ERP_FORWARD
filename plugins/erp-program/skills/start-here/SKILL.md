@@ -35,6 +35,7 @@ Real program work usually crosses several skills, and knowing the chain is most 
 
 - Working from PeopleSoft extracts → a discovery/analysis skill → findings → capture what's risky → draft the decisions that follow.
 - Mapping a process → surfacing the decisions and gaps it exposes → routing them for approval.
+- Attaching a Word or PDF document to a Current State or Business Process record → Claude scans it with you for risks, issues and decisions → you say which to accept, and they become drafts under that record. Bulk-creating other record types from documents that are not attached to such a record still goes through source-to-import-workbooks.
 - Getting stuck → governance/escalation guidance → framing the ask as a decision so it moves in one meeting.
 
 Say the chain in the person's own vocabulary, then offer to start at step one.

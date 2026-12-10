@@ -26,6 +26,8 @@ For each item capture: title (specific — "Vendor extract delayed 3 weeks", nev
 
 Check for duplicates first: search existing RAID items (`record_search` with type `raid_item`, or the current RAID log file) before creating. If a similar item exists, propose updating it instead — duplicate risks fragment ownership.
 
+Items found inside a PDF or Word document attached to a `current_state` or `business_process` record go through the document scan (see `process-and-decision-modeling`, "scanning a stored document"), not `record_create_draft` one by one. The scan keeps each item's source quote and diagram step, and the person accepts them as draft children of that record.
+
 ## Landing the output
 
 Per `../../references/output-conventions.md`: write raid_item records as DRAFT via MCP when connected (`schema_get` first), otherwise append to the RAID log file/CSV in the standard finding format. Present the drafts to the user compactly for confirmation, then remind them that they submit each one for review in Keystone. CRITICAL items (payroll, go-live date, legal/union exposure): tell the user explicitly this looks escalation-worthy and to whom it should go (`governance_structure_get`).
